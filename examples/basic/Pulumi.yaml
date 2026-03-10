@@ -1,0 +1,8 @@
+name: ec2-capacity-fallback-example
+runtime:
+  name: python
+  options:
+    virtualenv: venv
+description: Example of launching EC2 instances with capacity fallback
+config:
+  aws:region: us-east-1
