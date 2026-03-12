@@ -10,3 +10,12 @@ venv/
 .pytest_cache/
 .coverage
 htmlcov/
+*.so
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+*.lock
+Pulumi.*.yaml
+!Pulumi.yaml
