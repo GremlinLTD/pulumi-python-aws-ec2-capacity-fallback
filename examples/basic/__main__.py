@@ -13,7 +13,12 @@ from pulumi_ec2_capacity_fallback import (
 ami = aws.ec2.get_ami(
     most_recent=True,
     owners=["099720109477"],
-    filters=[{"name": "name", "values": ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]}],
+    filters=[
+        {
+            "name": "name",
+            "values": ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"],
+        }
+    ],
 )
 
 # Create a GPU instance with fallback types

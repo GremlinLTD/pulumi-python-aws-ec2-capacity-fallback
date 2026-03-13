@@ -112,9 +112,21 @@ class TestSubnetFiltering:
     def test_filters_to_az_a_and_b(self, provider):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-a", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
-                {"SubnetId": "subnet-b", "AvailabilityZone": "us-east-1b", "AvailableIpAddressCount": 100},
-                {"SubnetId": "subnet-c", "AvailabilityZone": "us-east-1c", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-a",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
+                {
+                    "SubnetId": "subnet-b",
+                    "AvailabilityZone": "us-east-1b",
+                    "AvailableIpAddressCount": 100,
+                },
+                {
+                    "SubnetId": "subnet-c",
+                    "AvailabilityZone": "us-east-1c",
+                    "AvailableIpAddressCount": 100,
+                },
             ]
         )
         filtered, az_map = provider._filter_subnets_by_az(
@@ -126,8 +138,16 @@ class TestSubnetFiltering:
     def test_no_filter_when_suffixes_none(self, provider):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-a", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
-                {"SubnetId": "subnet-c", "AvailabilityZone": "us-east-1c", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-a",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
+                {
+                    "SubnetId": "subnet-c",
+                    "AvailabilityZone": "us-east-1c",
+                    "AvailableIpAddressCount": 100,
+                },
             ]
         )
         filtered, az_map = provider._filter_subnets_by_az(
@@ -138,8 +158,16 @@ class TestSubnetFiltering:
     def test_least_used_subnet(self, provider):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-a", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 10},
-                {"SubnetId": "subnet-b", "AvailabilityZone": "us-east-1b", "AvailableIpAddressCount": 200},
+                {
+                    "SubnetId": "subnet-a",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 10,
+                },
+                {
+                    "SubnetId": "subnet-b",
+                    "AvailabilityZone": "us-east-1b",
+                    "AvailableIpAddressCount": 200,
+                },
             ]
         )
         result = provider._get_least_used_subnet(["subnet-a", "subnet-b"], ec2)
@@ -150,7 +178,11 @@ class TestOfferingsCheck:
     def test_filters_unavailable_combos(self, provider):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-a", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-a",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
             ],
             offerings=[
                 {"InstanceType": "g5.xlarge", "Location": "us-east-1a"},
@@ -168,7 +200,11 @@ class TestOfferingsCheck:
     def test_preserves_priority_order(self, provider):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-a", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-a",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
             ],
             offerings=[
                 {"InstanceType": "g6.xlarge", "Location": "us-east-1a"},
@@ -189,8 +225,16 @@ class TestCreateWithFallback:
     def test_primary_type_succeeds(self, mock_get_client, provider, base_inputs):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-aaa", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
-                {"SubnetId": "subnet-bbb", "AvailabilityZone": "us-east-1b", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-aaa",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
+                {
+                    "SubnetId": "subnet-bbb",
+                    "AvailabilityZone": "us-east-1b",
+                    "AvailableIpAddressCount": 100,
+                },
             ],
             offerings=[
                 {"InstanceType": "g6.xlarge", "Location": "us-east-1a"},
@@ -213,8 +257,16 @@ class TestCreateWithFallback:
     def test_fallback_on_capacity_error(self, mock_get_client, provider, base_inputs):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-aaa", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
-                {"SubnetId": "subnet-bbb", "AvailabilityZone": "us-east-1b", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-aaa",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
+                {
+                    "SubnetId": "subnet-bbb",
+                    "AvailabilityZone": "us-east-1b",
+                    "AvailableIpAddressCount": 100,
+                },
             ],
             offerings=[
                 {"InstanceType": "g6.xlarge", "Location": "us-east-1a"},
@@ -238,7 +290,11 @@ class TestCreateWithFallback:
     def test_all_combos_exhausted_raises(self, mock_get_client, provider, base_inputs):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-aaa", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-aaa",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
             ],
             offerings=[
                 {"InstanceType": "g6.xlarge", "Location": "us-east-1a"},
@@ -255,10 +311,16 @@ class TestCreateWithFallback:
             provider.create(base_inputs)
 
     @patch.object(ResilientInstanceProvider, "_get_client")
-    def test_no_subnets_in_target_azs_raises(self, mock_get_client, provider, base_inputs):
+    def test_no_subnets_in_target_azs_raises(
+        self, mock_get_client, provider, base_inputs
+    ):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-aaa", "AvailabilityZone": "us-east-1c", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-aaa",
+                    "AvailabilityZone": "us-east-1c",
+                    "AvailableIpAddressCount": 100,
+                },
             ],
         )
         mock_get_client.return_value = ec2
@@ -270,7 +332,11 @@ class TestCreateWithFallback:
     def test_no_types_offered_raises(self, mock_get_client, provider, base_inputs):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-aaa", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-aaa",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
             ],
             offerings=[],  # Nothing offered
         )
@@ -283,7 +349,11 @@ class TestCreateWithFallback:
     def test_non_capacity_error_reraised(self, mock_get_client, provider, base_inputs):
         ec2 = _mock_ec2_client(
             subnets=[
-                {"SubnetId": "subnet-aaa", "AvailabilityZone": "us-east-1a", "AvailableIpAddressCount": 100},
+                {
+                    "SubnetId": "subnet-aaa",
+                    "AvailabilityZone": "us-east-1a",
+                    "AvailableIpAddressCount": 100,
+                },
             ],
             offerings=[
                 {"InstanceType": "g6.xlarge", "Location": "us-east-1a"},
@@ -299,26 +369,55 @@ class TestCreateWithFallback:
 
 class TestDiff:
     def test_no_changes(self, provider):
-        props = {"ami_id": "ami-1", "key_name": "k", "user_data": "u", "root_block_device": {"volume_size": 50}, "tags": {"a": "1"}, "security_group_ids": ["sg-1"]}
+        props = {
+            "ami_id": "ami-1",
+            "key_name": "k",
+            "user_data": "u",
+            "root_block_device": {"volume_size": 50},
+            "tags": {"a": "1"},
+            "security_group_ids": ["sg-1"],
+        }
         result = provider.diff("i-123", props, props)
         assert not result.changes
         assert not result.replaces
 
     def test_ami_change_triggers_replace(self, provider):
-        old = {"ami_id": "ami-1", "key_name": "k", "user_data": "u", "root_block_device": {"volume_size": 50}, "tags": {}, "security_group_ids": []}
+        old = {
+            "ami_id": "ami-1",
+            "key_name": "k",
+            "user_data": "u",
+            "root_block_device": {"volume_size": 50},
+            "tags": {},
+            "security_group_ids": [],
+        }
         new = {**old, "ami_id": "ami-2"}
         result = provider.diff("i-123", old, new)
         assert "ami_id" in result.replaces
 
     def test_tag_change_is_update_not_replace(self, provider):
-        old = {"ami_id": "ami-1", "key_name": "k", "user_data": "u", "root_block_device": {"volume_size": 50}, "tags": {"a": "1"}, "security_group_ids": []}
+        old = {
+            "ami_id": "ami-1",
+            "key_name": "k",
+            "user_data": "u",
+            "root_block_device": {"volume_size": 50},
+            "tags": {"a": "1"},
+            "security_group_ids": [],
+        }
         new = {**old, "tags": {"a": "2"}}
         result = provider.diff("i-123", old, new)
         assert result.changes
         assert not result.replaces
 
     def test_instance_types_change_ignored(self, provider):
-        old = {"ami_id": "ami-1", "key_name": "k", "user_data": "u", "root_block_device": {"volume_size": 50}, "tags": {}, "security_group_ids": [], "instance_types": ["g6.xlarge"]}
+        old = {
+            "ami_id": "ami-1",
+            "key_name": "k",
+            "user_data": "u",
+            "root_block_device": {"volume_size": 50},
+            "tags": {},
+            "security_group_ids": [],
+            "instance_types": ["g6.xlarge"],
+        }
         new = {**old, "instance_types": ["g5.xlarge", "g6.xlarge"]}
         result = provider.diff("i-123", old, new)
         assert not result.changes
