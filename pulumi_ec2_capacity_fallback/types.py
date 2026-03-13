@@ -1,7 +1,7 @@
 """Type definitions for the Resilient EC2 component."""
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional
 
 
 @dataclass
