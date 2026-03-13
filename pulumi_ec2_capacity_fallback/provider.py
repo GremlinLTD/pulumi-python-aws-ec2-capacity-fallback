@@ -27,7 +27,6 @@ CAPACITY_ERROR_CODES = {
 
 
 class ResilientInstanceProvider(ResourceProvider):
-
     def _get_client(self, region: str):
         return boto3.client("ec2", region_name=region)
 
@@ -98,15 +97,15 @@ class ResilientInstanceProvider(ResourceProvider):
 
         return combos
 
-    def _build_run_params(self, inputs: Dict[str, Any], instance_type: str, subnet_id: str) -> Dict[str, Any]:
+    def _build_run_params(
+        self, inputs: Dict[str, Any], instance_type: str, subnet_id: str
+    ) -> Dict[str, Any]:
         """Build the boto3 run_instances parameters from provider inputs."""
         tags = inputs.get("tags", {})
         tag_specs = [
             {
                 "ResourceType": "instance",
-                "Tags": [
-                    {"Key": k, "Value": str(v)} for k, v in tags.items()
-                ],
+                "Tags": [{"Key": k, "Value": str(v)} for k, v in tags.items()],
             }
         ]
 
@@ -130,9 +129,7 @@ class ResilientInstanceProvider(ResourceProvider):
             "MinCount": 1,
             "MaxCount": 1,
             "SecurityGroupIds": inputs["security_group_ids"],
-            "BlockDeviceMappings": [
-                {"DeviceName": "/dev/sda1", "Ebs": ebs_config}
-            ],
+            "BlockDeviceMappings": [{"DeviceName": "/dev/sda1", "Ebs": ebs_config}],
             "TagSpecifications": tag_specs,
         }
 
@@ -160,16 +157,12 @@ class ResilientInstanceProvider(ResourceProvider):
         )
         if not filtered_subnets:
             suffix_desc = ", ".join(az_suffixes) if az_suffixes else "any"
-            raise Exception(
-                f"No subnets available in AZs ending with [{suffix_desc}]"
-            )
+            raise Exception(f"No subnets available in AZs ending with [{suffix_desc}]")
 
         if prefer_least_used:
             least_used = self._get_least_used_subnet(filtered_subnets, ec2)
             filtered_subnets = [least_used]
-            subnet_az_map = {
-                k: v for k, v in subnet_az_map.items() if k == least_used
-            }
+            subnet_az_map = {k: v for k, v in subnet_az_map.items() if k == least_used}
 
         # Pre-filter to combinations where the type is actually offered
         combos = self._get_offered_combos(instance_types, subnet_az_map, ec2)
@@ -187,9 +180,7 @@ class ResilientInstanceProvider(ResourceProvider):
 
         for instance_type, subnet_id, az in combos:
             try:
-                pulumi.log.info(
-                    f"Attempting to launch {instance_type} in {az}..."
-                )
+                pulumi.log.info(f"Attempting to launch {instance_type} in {az}...")
                 params = self._build_run_params(inputs, instance_type, subnet_id)
                 response = ec2.run_instances(**params)
 
@@ -215,9 +206,7 @@ class ResilientInstanceProvider(ResourceProvider):
                         f"(primary {instance_types[0]} had no capacity)"
                     )
                 else:
-                    pulumi.log.info(
-                        f"Successfully launched {instance_type} in {az}"
-                    )
+                    pulumi.log.info(f"Successfully launched {instance_type} in {az}")
 
                 return CreateResult(
                     id_=instance_id,
@@ -315,10 +304,7 @@ class ResilientInstanceProvider(ResourceProvider):
             if new_tags:
                 ec2.create_tags(
                     Resources=[id],
-                    Tags=[
-                        {"Key": k, "Value": str(v)}
-                        for k, v in new_tags.items()
-                    ],
+                    Tags=[{"Key": k, "Value": str(v)} for k, v in new_tags.items()],
                 )
 
         # Update security groups if changed
@@ -374,9 +360,7 @@ class ResilientInstanceProvider(ResourceProvider):
                     "instance_id": id,
                     "private_ip": instance.get("PrivateIpAddress", ""),
                     "public_ip": instance.get("PublicIpAddress", ""),
-                    "availability_zone": instance["Placement"][
-                        "AvailabilityZone"
-                    ],
+                    "availability_zone": instance["Placement"]["AvailabilityZone"],
                     "launched_instance_type": instance["InstanceType"],
                     "launched_subnet_id": instance["SubnetId"],
                 },
