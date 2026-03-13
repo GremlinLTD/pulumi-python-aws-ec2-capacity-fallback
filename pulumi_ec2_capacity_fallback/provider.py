@@ -5,6 +5,8 @@ when AWS returns capacity errors (InsufficientInstanceCapacity, Unsupported,
 InstanceLimitExceeded).
 """
 
+import time
+
 import boto3
 import pulumi
 from pulumi.dynamic import (
@@ -24,6 +26,9 @@ CAPACITY_ERROR_CODES = {
     "Unsupported",
     "InsufficientFreeAddressesInSubnet",
 }
+
+IAM_PROPAGATION_MAX_RETRIES_DEFAULT = 2
+IAM_PROPAGATION_DELAY_SECONDS_DEFAULT = 2
 
 
 class ResilientInstanceProvider(ResourceProvider):
@@ -150,6 +155,8 @@ class ResilientInstanceProvider(ResourceProvider):
         raw_subnet_ids = inputs["subnet_ids"]
         az_suffixes = inputs.get("az_suffixes")
         prefer_least_used = inputs.get("prefer_least_used_subnet", False)
+        iam_max_retries = inputs.get("iam_propagation_max_retries", IAM_PROPAGATION_MAX_RETRIES_DEFAULT)
+        iam_delay = inputs.get("iam_propagation_delay_seconds", IAM_PROPAGATION_DELAY_SECONDS_DEFAULT)
 
         # Filter subnets by AZ
         filtered_subnets, subnet_az_map = self._filter_subnets_by_az(
@@ -182,7 +189,24 @@ class ResilientInstanceProvider(ResourceProvider):
             try:
                 pulumi.log.info(f"Attempting to launch {instance_type} in {az}...")
                 params = self._build_run_params(inputs, instance_type, subnet_id)
-                response = ec2.run_instances(**params)
+
+                response = None
+                for attempt in range(iam_max_retries):
+                    try:
+                        response = ec2.run_instances(**params)
+                        break
+                    except ClientError as iam_err:
+                        if iam_err.response["Error"]["Code"] == "InvalidParameterValue" \
+                                and "iamInstanceProfile" in str(iam_err):
+                            if attempt < iam_max_retries - 1:
+                                pulumi.log.info(
+                                    f"IAM instance profile not yet available, "
+                                    f"retrying in {iam_delay}s "
+                                    f"(attempt {attempt + 1}/{iam_max_retries})..."
+                                )
+                                time.sleep(iam_delay)
+                                continue
+                        raise
 
                 instance_id = response["Instances"][0]["InstanceId"]
                 pulumi.log.info(

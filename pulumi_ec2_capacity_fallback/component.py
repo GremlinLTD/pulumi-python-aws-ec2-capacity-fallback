@@ -103,6 +103,8 @@ class ResilientInstance(Resource):
             "tags": args.tags,
             "az_suffixes": args.az_suffixes,
             "prefer_least_used_subnet": args.prefer_least_used_subnet,
+            "iam_propagation_max_retries": args.iam_propagation_max_retries,
+            "iam_propagation_delay_seconds": args.iam_propagation_delay_seconds,
             "region": region,
         }
 

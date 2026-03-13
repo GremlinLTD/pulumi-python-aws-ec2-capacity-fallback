@@ -2,7 +2,7 @@
 
 A Pulumi dynamic resource provider that launches EC2 instances with automatic capacity fallback. You provide an ordered list of instance types and subnets, and the component walks through each type/AZ combination until one launches successfully. If AWS returns `InsufficientInstanceCapacity` or similar errors, it moves on to the next option without failing the deployment.
 
-This is particularly useful for GPU instance types (g6, g5, p5, etc.) where capacity is limited and unevenly distributed across availability zones.
+Built for GPU instance types (g6, g5, p5, etc.) where capacity is limited and unevenly distributed across availability zones, but works with any instance type.
 
 Once an instance is running, the component locks the launched type and subnet. Changing your type preferences in config won't replace an existing instance -- use `pulumi up --replace <urn>` for that.
 
@@ -98,6 +98,8 @@ instance = ResilientInstanceRaw(
 | `tags` | `Dict[str, str]` | `{}` | Tags for the instance |
 | `az_suffixes` | `List[str]` | `["a", "b"]` | Restrict to AZs ending with these suffixes. Set to `None` for all AZs |
 | `prefer_least_used_subnet` | `bool` | `False` | Pick the subnet with the most available IPs |
+| `iam_propagation_max_retries` | `int` | `2` | Retry count for IAM instance profile propagation delays |
+| `iam_propagation_delay_seconds` | `int` | `2` | Seconds to wait between IAM propagation retries |
 
 ## Outputs
 
@@ -110,19 +112,14 @@ instance = ResilientInstanceRaw(
 | `launched_instance_type` | `str` | The actual instance type that was launched |
 | `launched_subnet_id` | `str` | The actual subnet used |
 
-## How it handles re-runs
+## Re-runs
 
-Subsequent `pulumi up` runs are safe:
+Running `pulumi up` again is safe. The diff logic works like this:
 
-- **Instance type changes in config**: ignored. The existing instance keeps its launched type.
-- **Subnet/AZ changes in config**: ignored. The existing instance stays in its launched subnet.
-- **Tag changes**: applied in-place (no instance replacement).
-- **Security group changes**: applied in-place.
-- **AMI changes**: triggers instance replacement (delete + create with fallback).
-- **Volume size changes**: triggers instance replacement.
-- **Key name changes**: triggers instance replacement.
-- **User data changes**: triggers instance replacement.
-- **Intentional type change**: use `pulumi up --replace <urn>` to force recreation.
+- Instance type/subnet/AZ preference changes in config are ignored. The existing instance keeps whatever it launched with.
+- Tag and security group changes are applied in-place, no replacement.
+- AMI, volume size, key name, or user data changes trigger replacement (delete + create with fallback).
+- To force a type change on an existing instance, use `pulumi up --replace <urn>`.
 
 ## Retryable errors
 

@@ -51,3 +51,5 @@ class ResilientInstanceArgs:
     tags: Dict[str, str] = field(default_factory=dict)
     az_suffixes: Optional[List[str]] = field(default_factory=lambda: ["a", "b"])
     prefer_least_used_subnet: bool = False
+    iam_propagation_max_retries: int = 2
+    iam_propagation_delay_seconds: int = 2
